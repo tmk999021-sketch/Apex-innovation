@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Apex Innovations</title>
+    <style>
+        :root {
+            --bg-main: #000000;
+            --card-top: #1c1c1e; /* Dark gray for top card */
+            --card-bottom: #2c2c2e; /* Slightly lighter for control cards */
+            --text-main: #ffffff;
+            --text-sub: #8e8e93;
+            --accent: #bf5af2; /* Purple accent like your image */
+            --danger: #ff453a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding-bottom: 80px; /* Space for bottom nav */
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            padding: 20px 20px 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .title h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+        .title p { color: var(--text-sub); font-size: 14px; margin-top: 2px; }
+        .moon-icon { font-size: 24px; }
+
+        /* Top Status Card */
+        .status-card {
+            background: var(--card-top);
+            margin: 10px 15px 20px 15px;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+        }
+        .connection-status {
+            background: rgba(255, 69, 58, 0.1);
+            color: var(--danger);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .dot { width: 8px; height: 8px; background: var(--danger); border-radius: 50%; }
+
+        /* Earbud Graphic */
+        .earbud-graphic {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .bud {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        .bud-stem { width: 16px; height: 35px; background: #fff; border-radius: 10px; }
+        .bud-head { width: 30px; height: 30px; background: #fff; border-radius: 50%; }
+
+        .anc-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .anc-dot { width: 10px; height: 10px; background: #fff; border-radius: 50%; }
+
+        /* Control Cards */
+        .control-card {
+            background: var(--card-bottom);
+            margin: 0 15px 15px 15px;
+            border-radius: 20px;
+            padding: 20px;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .card-title { font-size: 18px; font-weight: 700; }
+        .card-subtitle { color: var(--text-sub); font-size: 13px; margin-top: 2px; }
+        .value-display { 
+            background: rgba(191, 90, 242, 0.2); 
+            color: var(--accent); 
+            width: 35px; height: 35px; 
+            border-radius: 10px; 
+            display: flex; justify-content: center; align-items: center; 
+            font-weight: bold; font-size: 16px; 
+        }
+
+        /* Custom Sliders */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #48484a;
+            border-radius: 5px;
+            outline: none;
+            margin: 10px 0;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid var(--card-bottom);
+            box-shadow: 0 0 10px rgba(191, 90, 242, 0.5);
+        }
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-sub);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        /* Test Audio Button */
+        .test-btn {
+            background: var(--card-bottom);
+            color: white;
+            border: none;
+            width: calc(100% - 30px);
+            margin: 10px 15px;
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .play-icon { font-size: 20px; }
+
+        /* Tip Box */
+        .tip-box {
+            background: rgba(255, 255, 255, 0.05);
+            margin: 10px 15px;
+            padding: 15px;
+            border-radius: 15px;
+            display: flex;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-sub);
+            line-height: 1.4;
+        }
+        .info-icon { color: #0a84ff; font-weight: bold; }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: rgba(28, 28, 30, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0 25px 0;
+            border-top: 1px solid #333;
+        }
+        .nav-item {
+            text-align: center;
+            color: var(--text-sub);
+            font-size: 10px;
+            cursor: pointer;
+        }
+        .nav-item.active { color: #0a84ff; }
+        .nav-icon { font-size: 22px; margin-bottom: 4px; display: block; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="title">
+            <h1>Apex Innovations</h1>
+            <p>AirPods Control Hub</p>
+        </div>
+        <div class="moon-icon">🌙</div>
+    </header>
+
+    <div class="status-card">
+        <div class="connection-status">
+            <div class="dot"></div> Disconnected
+        </div>
+        
+        <div class="earbud-graphic">
+            <div class="bud">
+                <div class="bud-stem"></div>
+                <div class="bud-head"></div>
+            </div>
+            <div class="bud">
+                <div class="bud-stem"></div>
+                <div class="bud-head"></div>
+            </div>
+        </div>
+
+        <button class="anc-toggle" onclick="toggleANC(this)">
+            <div class="anc-dot"></div> ANC: High - Full ANC
+        </button>
+    </div>
+
+    <!-- BASS CONTROL -->
+    <div class="control-card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Bass</div>
+                <div class="card-subtitle">Low frequency boost</div>
+            </div>
+            <div class="value-display" id="bassVal">6</div>
+        </div>
+        <input type="range" id="bassSlider" min="0" max="15" value="6" oninput="updateAudio()">
+        <div class="slider-labels">
+            <span>Flat</span>
+            <span>Deep Bass</span>
+        </div>
+    </div>
+
+    <!-- LOUDNESS CONTROL -->
+    <div class="control-card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Loudness</div>
+                <div class="card-subtitle">Overall volume output</div>
+            </div>
+            <div class="value-display" id="volVal" style="background: rgba(255,255,255,0.1); color: white;">49</div>
+        </div>
+        <input type="range" id="volSlider" min="0" max="100" value="49" oninput="updateAudio()">
+        <div class="slider-labels">
+            <span>Quiet</span>
+            <span>Max</span>
+        </div>
+    </div>
+
+    <!-- TREBLE CONTROL (Added for full sound control) -->
+    <div class="control-card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Treble</div>
+                <div class="card-subtitle">High frequency clarity</div>
+            </div>
+            <div class="value-display" id="trebleVal" style="background: rgba(10, 132, 255, 0.2); color: #0a84ff;">5</div>
+        </div>
+        <input type="range" id="trebleSlider" min="0" max="15" value="5" oninput="updateAudio()">
+        <div class="slider-labels">
+            <span>Muffled</span>
+            <span>Crisp</span>
+        </div>
+    </div>
+
+    <button class="test-btn" onclick="toggleTestAudio()">
+        <span class="play-icon" id="playIcon">▶</span> Test Audio
+    </button>
+
+    <div class="tip-box">
+        <span class="info-icon">ⓘ</span>
+        <span>Tip: Use High ANC mode during class to block out ambient noise. Save your favourite settings as a Profile!</span>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active">
+            <span class="nav-icon">🎚️</span>
+            Controls
+        </div>
+        <div class="nav-item">
+            <span class="nav-icon">📊</span>
+            Profiles
+        </div>
+        <div class="nav-item">
+            <span class="nav-icon">⚙️</span>
+            Settings
+        </div>
+    </div>
+
+    <script>
+        let audioCtx;
+        let oscillator;
+        let bassFilter, trebleFilter, gainNode;
+        let isPlaying = false;
+
+        function initAudio() {
+            if (audioCtx) return;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Create nodes
+            bassFilter = audioCtx.createBiquadFilter();
+            bassFilter.type = 'lowshelf';
+            bassFilter.frequency.value = 100;
+
+            trebleFilter = audioCtx.createBiquadFilter();
+            trebleFilter.type = 'highshelf';
+            trebleFilter.frequency.value = 3000;
+
+            gainNode = audioCtx.createGain();
+
+            // Create a cool sounding drone for testing
+            oscillator = audioCtx.createOscillator();
+            oscillator.type = 'sawtooth'; // Sounds rich for testing bass
+            oscillator.frequency.value = 55; // Low A note
+
+            // Connect: Osc -> Bass -> Treble -> Volume -> Speakers
+            oscillator.connect(bassFilter);
+            bassFilter.connect(trebleFilter);
+            trebleFilter.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            updateAudio(); // Apply initial slider values
+        }
+
+        function updateAudio() {
+            // Get slider values
+            const bass = document.getElementById('bassSlider').value;
+            const vol = document.getElementById('volSlider').value;
+            const treble = document.getElementById('trebleSlider').value;
+
+            // Update UI numbers
+            document.getElementById('bassVal').innerText = bass;
+            document.getElementById('volVal').innerText = vol;
+            document.getElementById('trebleVal').innerText = treble;
+
+            // Update Audio Engine if running
+            if (audioCtx) {
+                // Map 0-15 bass to -10dB to +15dB
+                bassFilter.gain.value = (bass / 15) * 25 - 10; 
+                // Map 0-15 treble to -10dB to +15dB
+                trebleFilter.gain.value = (treble / 15) * 25 - 10;
+                // Map 0-100 volume to 0-0.5 gain (keep it safe for ears)
+                gainNode.gain.value = (vol / 100) * 0.5; 
+            }
+        }
+
+        function toggleTestAudio() {
+            initAudio();
+            const icon = document.getElementById('playIcon');
+            
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            if (!isPlaying) {
+                oscillator.start();
+                icon.innerText = '';
+                isPlaying = true;
+            } else {
+                oscillator.stop();
+                // Recreate oscillator because you can't restart a stopped one
+                oscillator = audioCtx.createOscillator();
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.value = 55;
+                oscillator.connect(bassFilter);
+                icon.innerText = '▶';
+                isPlaying = false;
+            }
+        }
+
+        function toggleANC(btn) {
+            // Visual toggle only
+            if (btn.innerHTML.includes('High')) {
+                btn.innerHTML = '<div class="anc-dot" style="background:#888"></div> ANC: Off';
+                btn.style.background = 'rgba(255,255,255,0.05)';
+            } else {
+                btn.innerHTML = '<div class="anc-dot"></div> ANC: High - Full ANC';
+                btn.style.background = 'rgba(255,255,255,0.1)';
+            }
+        }
+    </script>
+</body>
+  </html>
